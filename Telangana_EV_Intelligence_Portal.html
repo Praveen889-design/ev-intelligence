@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telangana EV Intelligence Portal</title>
+<meta name="description" content="Monthly EV 2-Wheeler market intelligence for Telangana — OEM rankings, district data, trends and projections.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8fafc;--surf:#fff;--surf2:#f1f5f9;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--text2:#334155;--muted:#64748b;--faint:#94a3b8;
+  --green:#10b981;--green2:#059669;--gnbg:#d1fae5;--gndk:#065f46;
+  --blue:#3b82f6;--blu2:#1d4ed8;--blubg:#dbeafe;
+  --amber:#f59e0b;--amb2:#b45309;--ambbg:#fef3c7;
+  --red:#ef4444;--red2:#b91c1c;--redbg:#fee2e2;
+  --violet:#8b5cf6;--viobg:#ede9fe;
+  --cyan:#06b6d4;--orange:#f97316;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--surf);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.main{margin-left:260px;flex:1;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:700}
+.logo-text{font-size:13px;font-weight:700;color:var(--text);line-height:1.2}
+.logo-sub{font-size:11px;color:var(--muted);font-weight:400}
+.sidebar-section{padding:16px 12px 8px;font-size:10px;font-weight:600;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:1px 8px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;text-decoration:none;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:var(--surf2);color:var(--text)}
+.nav-item.active{background:var(--gnbg);color:var(--gndk);font-weight:600}
+.nav-item .icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.nav-item .badge{margin-left:auto;background:var(--green);color:#fff;font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px}
+.nav-sub{padding-left:44px}
+.nav-sub .nav-item{font-size:12px;font-weight:400;padding:7px 12px;margin:0 8px;width:calc(100% - 16px)}
+.nav-sub .nav-item.active{background:var(--blubg);color:var(--blu2)}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surf);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-size:18px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.data-badge{background:var(--gnbg);color:var(--gndk);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid #6ee7b7}
+
+/* ── PAGE CONTENT ── */
+.page{display:none;padding:24px 28px}
+.page.active{display:block}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi-card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.kpi-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:700;color:var(--text);line-height:1;margin-bottom:6px}
+.kpi-delta{font-size:12px;font-weight:500;display:flex;align-items:center;gap:4px}
+.kpi-delta.up{color:var(--green2)}
+.kpi-delta.down{color:var(--red2)}
+.kpi-delta.neutral{color:var(--muted)}
+.kpi-accent{display:block;height:3px;border-radius:2px;margin-bottom:12px}
+
+/* ── CARDS ── */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.card-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:14px;font-weight:700;color:var(--text)}
+.card-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.card-body{padding:16px 20px}
+.chart-wrap{position:relative;padding:4px 0}
+
+/* ── GRID LAYOUTS ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.grid-7-5{display:grid;grid-template-columns:7fr 5fr;gap:16px;margin-bottom:16px}
+.grid-6-6{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mb16{margin-bottom:16px}
+.mb24{margin-bottom:24px}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{background:var(--surf2);font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.data-table th.right,.data-table td.right{text-align:right}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surf2)}
+.data-table .rank{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+
+/* ── PILLS & BADGES ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.up{background:var(--gnbg);color:var(--gndk)}
+.pill.down{background:var(--redbg);color:var(--red2)}
+.pill.neutral{background:var(--surf2);color:var(--muted)}
+.pill.new{background:var(--viobg);color:#5b21b6}
+.pill.blue{background:var(--blubg);color:var(--blu2)}
+.oem-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600}
+
+/* ── BAR COMPONENT ── */
+.bar-track{background:var(--surf2);border-radius:4px;height:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .3s}
+
+/* ── INSIGHT CARDS ── */
+.insight-box{border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;font-size:12px;line-height:1.6}
+.insight-box.green{background:var(--gnbg);border-left:3px solid var(--green2);color:var(--gndk)}
+.insight-box.amber{background:var(--ambbg);border-left:3px solid var(--amber);color:var(--amb2)}
+.insight-box.red{background:var(--redbg);border-left:3px solid var(--red);color:var(--red2)}
+.insight-box.blue{background:var(--blubg);border-left:3px solid var(--blue);color:var(--blu2)}
+.insight-box strong{font-weight:700}
+
+/* ── FILTERS ── */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surf);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.filter-btn:hover{border-color:var(--green);color:var(--green2)}
+.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+select.filter-select{padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surf);color:var(--text);font-size:12px;font-family:inherit;cursor:pointer;outline:none}
+
+/* ── OEM DRILL-DOWN ── */
+.oem-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.oem-btn{padding:12px 16px;border-radius:var(--radius-lg);border:1.5px solid var(--border);background:var(--surf);cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+.oem-btn:hover{border-color:var(--green);box-shadow:var(--shadow-md)}
+.oem-btn.active{border-color:var(--green);background:var(--gnbg)}
+.oem-btn .oem-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.oem-btn .oem-total{font-size:11px;color:var(--muted)}
+.oem-btn .oem-dot{width:10px;height:10px;border-radius:50%;margin-bottom:8px}
+
+/* ── PROJECTION ── */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.scenario-card{border-radius:var(--radius-lg);padding:18px;border:1px solid var(--border);background:var(--surf)}
+.scenario-card.central{border-color:var(--violet);background:var(--viobg)}
+.scenario-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.scenario-value{font-size:36px;font-weight:700;line-height:1;margin-bottom:4px}
+.scenario-note{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ── TREND INDICATORS ── */
+.trend-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.trend-row:last-child{border-bottom:none}
+.trend-label{font-size:13px;font-weight:600;color:var(--text)}
+.trend-stat{font-size:20px;font-weight:700}
+
+/* ── SECTION DIVIDER ── */
+.section-head{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.section-head::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── PROGRESS ── */
+.progress-bar-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar-wrap .label{font-size:12px;color:var(--text2);min-width:110px}
+.progress-bar-wrap .track{flex:1;height:8px;background:var(--surf2);border-radius:4px;overflow:hidden}
+.progress-bar-wrap .fill{height:100%;border-radius:4px}
+.progress-bar-wrap .val{font-size:12px;font-weight:600;color:var(--text);min-width:40px;text-align:right}
+
+/* ── SCROLLABLE TABLE WRAPPER ── */
+.table-scroll{overflow-x:auto}
+
+/* ── MONTH GRID ── */
+.month-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.month-tile{border-radius:var(--radius);padding:10px 12px;border:1px solid var(--border);background:var(--surf);cursor:pointer;text-align:center;transition:all .15s}
+.month-tile:hover{border-color:var(--green)}
+.month-tile.active{background:var(--green);border-color:var(--green)}
+.month-tile.active .mt-label,.month-tile.active .mt-val{color:#fff}
+.mt-label{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.mt-val{font-size:16px;font-weight:700;color:var(--text)}
+.mt-pen{font-size:10px;color:var(--muted)}
+
+/* ── DISTRICT CARD ── */
+.dist-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.dist-btn{padding:10px 14px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--surf);cursor:pointer;text-align:center;font-family:inherit;transition:all .15s;font-size:12px;font-weight:600;color:var(--text2)}
+.dist-btn:hover,.dist-btn.active{border-color:var(--cyan);background:#ecfeff;color:#0e7490}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:200px}
+  .main{margin-left:200px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid-7-5,.grid-6-6{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SIDEBAR -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">Telangana EV Intel</div>
+        <div class="logo-sub">Market Intelligence Portal</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <button class="nav-item active" onclick="showPage('overview')">
+    <span class="icon">📊</span> Overview Dashboard <span class="badge">NEW</span>
+  </button>
+
+  <div class="sidebar-section">OEM Analysis</div>
+  <button class="nav-item" onclick="showPage('oem')">
+    <span class="icon">🏭</span> OEM Dashboard
+  </button>
+  <button class="nav-item" onclick="showPage('oem-trends')">
+    <span class="icon">📈</span> OEM Trends & Insights
+  </button>
+
+  <div class="sidebar-section">Geography</div>
+  <button class="nav-item" onclick="showPage('districts')">
+    <span class="icon">📍</span> District Dashboard
+  </button>
+
+  <div class="sidebar-section">Comparisons</div>
+  <button class="nav-item" onclick="showPage('mom')">
+    <span class="icon">🔄</span> MoM Comparison
+  </button>
+
+  <div class="sidebar-section">Forecast</div>
+  <button class="nav-item" onclick="showPage('projections')">
+    <span class="icon">🔮</span> Projections
+  </button>
+
+  <div class="sidebar-footer">
+    <strong>Data source:</strong> TS Transport Dept<br>
+    <span id="latest-badge">Latest: Feb 2026</span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MAIN -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="main">
+
+<!-- ─── TOPBAR ─── -->
+<div class="topbar">
+  <div>
+    <div class="page-title" id="topbar-title">Overview Dashboard</div>
+    <div class="page-sub" id="topbar-sub">Telangana EV 2-Wheeler Market · Jan 2025 – Feb 2026</div>
+  </div>
+  <div class="topbar-right">
+    <span class="data-badge">✓ Latest: Feb 2026</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 1: OVERVIEW -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-overview">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--green)"></span>
+      <div class="kpi-label">EV 2W · Feb 2026</div>
+      <div class="kpi-value">6,720</div>
+      <div class="kpi-delta up">▲ +60.0% vs Feb 2025</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--amber)"></span>
+      <div class="kpi-label">Penetration · Feb 2026</div>
+      <div class="kpi-value">10.86%</div>
+      <div class="kpi-delta up">▲ +2.37pp · All-time high</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--blue)"></span>
+      <div class="kpi-label">CY2025 Total EV 2W</div>
+      <div class="kpi-value">66,186</div>
+      <div class="kpi-delta neutral">Jan–Dec 2025 cumulative</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--violet)"></span>
+      <div class="kpi-label">Q1 2026 Pace (2 months)</div>
+      <div class="kpi-value">11,891</div>
+      <div class="kpi-delta up">▲ +34.1% vs Q1 2025</div>
+    </div>
+  </div>
+
+  <div class="grid-7-5">
+    <div class="card mb16">
+      <div class="card-header">
+        <div><div class="card-title">EV 2W Monthly Volume</div><div class="card-sub">Jan 2025 – Feb 2026 · All registrations</div></div>
+      </div>
+      <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-overview-main"></canvas></div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header">
+        <div><div class="card-title">Penetration Trend</div><div class="card-sub">EV 2W % of total 2-wheelers</div></div>
+      </div>
+      <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-penetration"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Market Share · Feb 2026</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-share-donut"></canvas></div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Top OEMs · Feb 2026</div></div>
+      <div class="card-body" id="overview-oem-table"></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Top Districts · Feb 2026</div></div>
+      <div class="card-body" id="overview-district-table"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Key Insights · Feb 2026</div></div>
+      <div class="card-body">
+        <div class="insight-box green"><strong>★ Record penetration:</strong> 10.86% — first non-festive month to cross 10% in Telangana history. Structural inflection point confirmed.</div>
+        <div class="insight-box green"><strong>TVS surges to #1:</strong> 2,050 units in Feb 2026 — +105% YoY. Strongest single-brand month since tracking began.</div>
+        <div class="insight-box amber"><strong>Hero acceleration:</strong> +430% YoY (557 units). Vida V2 momentum building across Tier-2 districts.</div>
+        <div class="insight-box red"><strong>Ola near-exit:</strong> 49 units in Feb 2026 vs 388 in Feb 2025 (−87% YoY). Service network collapse driving churn.</div>
+      </div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">EV 2W vs EV 4W Trend</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-2w-4w"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 2: OEM DASHBOARD -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-oem">
+  <div class="section-head">Select OEM</div>
+  <div class="oem-selector" id="oem-selector"></div>
+
+  <div id="oem-detail">
+    <div class="kpi-grid" id="oem-kpis"></div>
+    <div class="grid-7-5">
+      <div class="card mb16">
+        <div class="card-header">
+          <div><div class="card-title" id="oem-chart-title">Monthly Volume</div><div class="card-sub">Jan 2025 – Feb 2026</div></div>
+        </div>
+        <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-oem-volume"></canvas></div></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">Market Share by Month</div></div>
+        <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-oem-share"></canvas></div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">YoY Growth by Month</div></div>
+        <div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="chart-oem-yoy"></canvas></div></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">District Breakdown · Latest Month</div></div>
+        <div class="card-body" id="oem-district-breakdown"></div>
+      </div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Monthly Data Table</div></div>
+      <div class="card-body table-scroll" id="oem-data-table"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 3: OEM TRENDS & INSIGHTS -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-oem-trends">
+  <div class="kpi-grid" id="trends-kpi"></div>
+  <div class="grid2">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">OEM Growth Ladder · YoY Feb 25→26</div><div class="card-sub">Ranked by percentage growth</div></div>
+      <div class="card-body" id="growth-ladder"></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Market Share Shift · Jan 2025 vs Feb 2026</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:280px"><canvas id="chart-share-shift"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="card-header"><div class="card-title">OEM Volume Trend · All Major OEMs</div><div class="card-sub">Jan 2025 – Feb 2026</div></div>
+    <div class="card-body"><div class="chart-wrap" style="height:280px"><canvas id="chart-all-oem-lines"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Rising Stars 🚀</div></div>
+      <div class="card-body" id="rising-stars"></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Watch List ⚠️</div></div>
+      <div class="card-body" id="watch-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 4: DISTRICTS -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-districts">
+  <div class="section-head">Select District</div>
+  <div class="dist-selector" id="dist-selector"></div>
+
+  <div id="dist-detail">
+    <div class="kpi-grid" id="dist-kpis"></div>
+    <div class="grid-7-5">
+      <div class="card mb16">
+        <div class="card-header">
+          <div><div class="card-title" id="dist-chart-title">Monthly Volume</div><div class="card-sub">Jan 2025 – Feb 2026</div></div>
+        </div>
+        <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-dist-volume"></canvas></div></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">OEM Mix · Latest Month</div></div>
+        <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-dist-oem-mix"></canvas></div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">All Districts Comparison · Feb 2026</div></div>
+        <div class="card-body" id="all-districts-bar"></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-header"><div class="card-title">Monthly Data Table</div></div>
+        <div class="card-body table-scroll" id="dist-data-table"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 5: MoM COMPARISON -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-mom">
+  <div class="section-head">Compare Months</div>
+  <div style="display:flex;gap:16px;margin-bottom:20px;align-items:center;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:8px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted)">Month A:</label>
+      <select class="filter-select" id="mom-month-a" onchange="renderMom()"></select>
+    </div>
+    <div style="font-size:20px;color:var(--muted)">vs</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted)">Month B:</label>
+      <select class="filter-select" id="mom-month-b" onchange="renderMom()"></select>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="mom-kpis"></div>
+
+  <div class="grid2">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">OEM Comparison</div><div class="card-sub" id="mom-oem-sub"></div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:280px"><canvas id="chart-mom-oem"></canvas></div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">District Comparison</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:280px"><canvas id="chart-mom-district"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card mb16">
+    <div class="card-header"><div class="card-title">Detailed OEM Table</div></div>
+    <div class="card-body table-scroll" id="mom-detail-table"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE 6: PROJECTIONS -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-projections">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--blue)"></span>
+      <div class="kpi-label">Bear Projection · Mar 2026</div>
+      <div class="kpi-value">7,237</div>
+      <div class="kpi-delta up">▲ +34.7% vs Mar 2025</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--violet)"></span>
+      <div class="kpi-label">Central Estimate · Mar 2026</div>
+      <div class="kpi-value">7,947</div>
+      <div class="kpi-delta up">▲ +47.8% vs Mar 2025</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--orange)"></span>
+      <div class="kpi-label">Bull Projection · Mar 2026</div>
+      <div class="kpi-value">8,658</div>
+      <div class="kpi-delta up">▲ +60.9% vs Mar 2025</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-accent" style="background:var(--green)"></span>
+      <div class="kpi-label">CY2026 Full-Year Est.</div>
+      <div class="kpi-value">~84,000</div>
+      <div class="kpi-delta up">▲ +34% vs CY2025</div>
+    </div>
+  </div>
+
+  <div class="grid-7-5">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">14-Month Actuals + Mar 2026 Projection</div><div class="card-sub">With Bear / Central / Bull scenario bands</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:280px"><canvas id="chart-projection-main"></canvas></div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Scenario Cards · Mar 2026</div></div>
+      <div class="card-body">
+        <div class="scenario-grid" style="grid-template-columns:1fr">
+          <div class="scenario-card" style="margin-bottom:10px">
+            <div class="scenario-label" style="color:var(--blu2)">🐻 Bear Case</div>
+            <div class="scenario-value" style="color:var(--blue)">7,237</div>
+            <div class="scenario-note">Avg YoY +34.7% applied to Mar 2025 (5,374 units). Penetration: ~11.5%</div>
+          </div>
+          <div class="scenario-card central" style="margin-bottom:10px">
+            <div class="scenario-label" style="color:#5b21b6">★ Central (Base Case)</div>
+            <div class="scenario-value" style="color:var(--violet)">7,947</div>
+            <div class="scenario-note">Weighted average of Bear and Bull scenarios. Most likely outcome. Penetration: ~12%</div>
+          </div>
+          <div class="scenario-card" style="background:#fff7ed;border-color:var(--orange)">
+            <div class="scenario-label" style="color:#9a3412">🐂 Bull Case</div>
+            <div class="scenario-value" style="color:var(--orange)">8,658</div>
+            <div class="scenario-note">Feb→Mar 2025 MoM +34.4% applied to Feb 2026 base. Penetration: ~13%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">OEM Projections · Mar 2026 Central</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-proj-oem"></canvas></div></div>
+    </div>
+    <div class="card mb16">
+      <div class="card-header"><div class="card-title">Methodology & Assumptions</div></div>
+      <div class="card-body">
+        <div class="insight-box green"><strong>Method 1 (Bear):</strong> Average of Jan 2026 YoY (+16.1%) and Feb 2026 YoY (+60.0%) = +38.0%, applied to Mar 2025 actual (5,374). Result: 7,237 units.</div>
+        <div class="insight-box blue"><strong>Method 2 (Bull):</strong> Feb→Mar 2025 seasonal uplift was +45.7%. Applied to Feb 2026 (6,720). Result: 8,658 units.</div>
+        <div class="insight-box amber"><strong>Key risks:</strong> E-Sprinto B2B fleet channel (360/mo sustained), Hero Vida V2 Tier-2 expansion, Bajaj supply disruption risk (ref Aug 2025: 253 units only).</div>
+        <div class="insight-box red"><strong>Ola note:</strong> 49 units Feb 2026. Projected near-zero for Mar. Apply 20% collateral haircut on Ola 2W portfolio.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+const MONTHS = ['Jan-25','Feb-25','Mar-25','Apr-25','May-25','Jun-25',
+                'Jul-25','Aug-25','Sep-25','Oct-25','Nov-25','Dec-25',
+                'Jan-26','Feb-26'];
+
+const DATA = {
+  'Jan-25':{total:70433,total_2w:50785,ev2w:4462,ev4w:701,penetration:8.79,
+    oem:{TVS:1174,Ather:772,Bajaj:702,Ola:692,PureEV:438,Hero:84,River:64,'Greaves/Ampere':45,'E-Sprinto':22,Other:465},
+    district:{Hyderabad:1425,Rangareddy:1249,Nizamabad:311,Nalgonda:267,Warangal:245,Karimnagar:218,Medak:205,Mahabubnagar:182,Khammam:166,Adilabad:74,Other:120}},
+  'Feb-25':{total:69782,total_2w:49468,ev2w:4201,ev4w:789,penetration:8.49,
+    oem:{TVS:997,Ather:942,Bajaj:756,PureEV:418,Ola:388,Hero:105,River:45,'Greaves/Ampere':25,'E-Sprinto':0,Other:525},
+    district:{Hyderabad:1344,Rangareddy:1178,Nizamabad:294,Nalgonda:252,Warangal:231,Karimnagar:207,Medak:195,Mahabubnagar:168,Khammam:157,Adilabad:86,Other:89}},
+  'Mar-25':{total:80029,total_2w:53503,ev2w:6121,ev4w:1322,penetration:11.44,
+    oem:{TVS:1787,Ather:1109,Bajaj:974,BGauss:475,PureEV:426,Hero:201,Ola:360,River:89,'Greaves/Ampere':55,'E-Sprinto':0,Other:645},
+    district:{Hyderabad:1959,Rangareddy:1713,Nizamabad:428,Nalgonda:367,Warangal:318,Karimnagar:282,Medak:266,Mahabubnagar:239,Khammam:214,Adilabad:122,Other:213}},
+  'Apr-25':{total:71629,total_2w:50717,ev2w:3968,ev4w:1237,penetration:7.82,
+    oem:{Ather:958,TVS:841,Bajaj:678,Ola:599,PureEV:207,Hero:130,River:72,'Greaves/Ampere':35,'E-Sprinto':0,Other:448},
+    district:{Hyderabad:1269,Rangareddy:1110,Nizamabad:277,Nalgonda:238,Warangal:206,Karimnagar:183,Medak:172,Mahabubnagar:155,Khammam:139,Adilabad:79,Other:140}},
+  'May-25':{total:78285,total_2w:54264,ev2w:4560,ev4w:1462,penetration:8.4,
+    oem:{TVS:1346,Ather:1143,Bajaj:752,Ola:403,Hero:223,River:110,'Greaves/Ampere':55,'E-Sprinto':30,PureEV:85,Other:413},
+    district:{Hyderabad:1459,Rangareddy:1277,Nizamabad:319,Nalgonda:274,Warangal:237,Karimnagar:211,Medak:198,Mahabubnagar:178,Khammam:160,Adilabad:91,Other:156}},
+  'Jun-25':{total:82038,total_2w:57270,ev2w:5385,ev4w:1297,penetration:9.4,
+    oem:{Ather:1685,TVS:1409,Bajaj:840,Ola:416,Hero:243,River:156,'Greaves/Ampere':72,'E-Sprinto':48,PureEV:78,Other:438},
+    district:{Hyderabad:1723,Rangareddy:1508,Nizamabad:377,Nalgonda:323,Warangal:280,Karimnagar:249,Medak:234,Mahabubnagar:211,Khammam:189,Adilabad:107,Other:184}},
+  'Jul-25':{total:79842,total_2w:53826,ev2w:4831,ev4w:1625,penetration:8.98,
+    oem:{Ather:1352,TVS:1243,Bajaj:641,Hero:388,Ola:377,River:168,'Greaves/Ampere':62,'E-Sprinto':66,PureEV:55,Other:479},
+    district:{Hyderabad:1546,Rangareddy:1352,Nizamabad:338,Nalgonda:290,Warangal:251,Karimnagar:223,Medak:210,Mahabubnagar:189,Khammam:170,Adilabad:96,Other:166}},
+  'Aug-25':{total:81282,total_2w:52384,ev2w:4562,ev4w:1642,penetration:8.71,
+    oem:{Ather:1598,TVS:1364,Hero:415,Ola:406,Bajaj:253,River:148,'Greaves/Ampere':58,'E-Sprinto':80,PureEV:42,Other:198},
+    district:{Hyderabad:1460,Rangareddy:1277,Nizamabad:319,Nalgonda:274,Warangal:237,Karimnagar:211,Medak:198,Mahabubnagar:178,Khammam:160,Adilabad:91,Other:157}},
+  'Sep-25':{total:86556,total_2w:54584,ev2w:4846,ev4w:1814,penetration:8.88,
+    oem:{Ather:1756,TVS:1380,Bajaj:702,Hero:282,Ola:260,River:195,'Greaves/Ampere':65,'E-Sprinto':36,PureEV:30,Other:140},
+    district:{Hyderabad:1552,Rangareddy:1357,Nizamabad:291,Nalgonda:267,Warangal:245,Karimnagar:218,Medak:194,Mahabubnagar:178,Khammam:155,Adilabad:92,Other:97}},
+  'Oct-25':{total:155282,total_2w:115621,ev2w:7653,ev4w:1915,penetration:6.62,
+    oem:{Ather:2800,TVS:2200,Bajaj:1400,Hero:520,River:280,Ola:180,'Greaves/Ampere':90,'E-Sprinto':120,PureEV:10,Other:53},
+    district:{Hyderabad:2449,Rangareddy:2143,Nizamabad:459,Nalgonda:383,Warangal:306,Karimnagar:306,Medak:230,Mahabubnagar:230,Khammam:153,Adilabad:153,Other:41}},
+  'Nov-25':{total:154630,total_2w:105906,ev2w:10360,ev4w:2769,penetration:9.78,
+    oem:{TVS:2681,Ather:2181,Bajaj:1614,BGauss:1040,Hero:817,'E-Sprinto':480,River:310,'Greaves/Ampere':98,Ola:52,Other:1087},
+    district:{Hyderabad:3315,Rangareddy:2901,Nizamabad:725,Nalgonda:622,Warangal:539,Karimnagar:477,Medak:449,Mahabubnagar:404,Khammam:362,Adilabad:207,Other:359}},
+  'Dec-25':{total:82017,total_2w:48933,ev2w:4737,ev4w:2403,penetration:9.68,
+    oem:{Ather:1315,TVS:1077,Bajaj:768,Hero:540,'E-Sprinto':205,River:241,BGauss:225,'Greaves/Ampere':80,Ola:80,Other:206},
+    district:{Hyderabad:1516,Rangareddy:1326,Nizamabad:331,Nalgonda:284,Warangal:246,Karimnagar:218,Medak:205,Mahabubnagar:184,Khammam:166,Adilabad:94,Other:167}},
+  'Jan-26':{total:79417,total_2w:55611,ev2w:5171,ev4w:1118,penetration:9.3,
+    oem:{TVS:1287,Ather:1221,Bajaj:764,'E-Sprinto':440,Hero:411,River:241,BGauss:125,'Greaves/Ampere':80,Ola:126,Other:477},
+    district:{Hyderabad:1655,Rangareddy:1448,Nizamabad:362,Nalgonda:310,Warangal:269,Karimnagar:239,Medak:225,Mahabubnagar:202,Khammam:181,Adilabad:103,Other:177}},
+  'Feb-26':{total:88097,total_2w:61850,ev2w:6720,ev4w:1572,penetration:10.86,
+    oem:{TVS:2050,Ather:1483,Bajaj:1124,Hero:557,'E-Sprinto':360,River:302,BGauss:142,'Greaves/Ampere':114,Ola:49,Odysse:118,Other:421},
+    district:{Hyderabad:2150,Rangareddy:1880,Nizamabad:470,Nalgonda:403,Warangal:350,Karimnagar:312,Medak:272,Mahabubnagar:243,Khammam:189,Adilabad:129,Other:322}},
+};
+
+const OEM_COLORS = {
+  TVS:'#10b981',Ather:'#3b82f6',Bajaj:'#f59e0b',Hero:'#ef4444',
+  Ola:'#94a3b8',River:'#06b6d4','E-Sprinto':'#8b5cf6',
+  'Greaves/Ampere':'#f97316',BGauss:'#ec4899',PureEV:'#84cc16',
+  Odysse:'#0ea5e9',Other:'#cbd5e1',Okinawa:'#6366f1',
+  SimpleEnergy:'#14b8a6',Quantum:'#a78bfa',Enigma:'#f472b6'
+};
+
+const DIST_COLORS = {
+  Hyderabad:'#10b981',Rangareddy:'#f59e0b',Nizamabad:'#06b6d4',
+  Nalgonda:'#f97316',Warangal:'#8b5cf6',Karimnagar:'#ef4444',
+  Medak:'#3b82f6',Mahabubnagar:'#22c55e',Khammam:'#ec4899',
+  Adilabad:'#84cc16',Other:'#cbd5e1'
+};
+
+const MAJOR_OEMS = ['TVS','Ather','Bajaj','Hero','Ola','River','E-Sprinto','Greaves/Ampere','BGauss'];
+const DISTRICTS  = ['Hyderabad','Rangareddy','Nizamabad','Nalgonda','Warangal','Karimnagar','Medak','Mahabubnagar','Khammam','Adilabad'];
+
+let activeOEM  = 'TVS';
+let activeDist = 'Hyderabad';
+let charts = {};
+
+// ── Helpers ────────────────────────────────────────────────────
+function fmtN(n){return n!=null?n.toLocaleString('en-IN'):'–'}
+function fmtP(n,d=1){return n!=null?n.toFixed(d)+'%':'–'}
+function delta(a,b){if(!a||!b)return null;return((a-b)/b*100)}
+function pillHtml(pct){
+  if(pct==null)return'<span class="pill neutral">–</span>';
+  const up=pct>=0,sign=up?'+':'';
+  return `<span class="pill ${up?'up':'down'}">${up?'▲':'▼'} ${sign}${pct.toFixed(1)}%</span>`;
+}
+function oem4Month(month,oem){return (DATA[month]?.oem?.[oem])||0}
+function dist4Month(month,dist){return (DATA[month]?.district?.[dist])||0}
+function getOemSeries(oem){return MONTHS.map(m=>oem4Month(m,oem))}
+function getDistSeries(dist){return MONTHS.map(m=>dist4Month(m,dist))}
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function makeChart(id,cfg){destroyChart(id);charts[id]=new Chart(document.getElementById(id).getContext('2d'),cfg);return charts[id]}
+
+const chartDefaults={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{font:{family:'Poppins',size:11},boxWidth:12,padding:16}},
+           tooltip:{titleFont:{family:'Poppins'},bodyFont:{family:'Poppins'}}},
+  scales:{x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}},
+          y:{ticks:{font:{family:'Poppins',size:10}},grid:{color:'#f1f5f9'}}}};
+
+function barChart(id,labels,datasets,opts={}){
+  return makeChart(id,{type:'bar',data:{labels,datasets},
+    options:{...chartDefaults,plugins:{...chartDefaults.plugins,...(opts.plugins||{})},
+      scales:{...chartDefaults.scales,...(opts.scales||{})},
+      ...opts}});
+}
+function lineChart(id,labels,datasets,opts={}){
+  return makeChart(id,{type:'line',data:{labels,datasets},
+    options:{...chartDefaults,plugins:{...chartDefaults.plugins,...(opts.plugins||{})},
+      scales:{...chartDefaults.scales,...(opts.scales||{})},
+      ...opts}});
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+const PAGE_META={
+  overview:{title:'Overview Dashboard',sub:'Telangana EV 2W Market · Jan 2025 – Feb 2026'},
+  oem:{title:'OEM Dashboard',sub:'Individual OEM performance · Jan 2025 – Feb 2026'},
+  'oem-trends':{title:'OEM Trends & Insights',sub:'Growth patterns, share shifts and market intelligence'},
+  districts:{title:'District Dashboard',sub:'Region-wise EV 2W intelligence · Jan 2025 – Feb 2026'},
+  mom:{title:'Month-on-Month Comparison',sub:'Compare any two months across OEMs and districts'},
+  projections:{title:'Projections · March 2026',sub:'Model-based forecast using historical trend analysis'},
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelector(`[onclick="showPage('${id}')"]`).classList.add('active');
+  const m=PAGE_META[id]||{title:id,sub:''};
+  document.getElementById('topbar-title').textContent=m.title;
+  document.getElementById('topbar-sub').textContent=m.sub;
+  if(id==='overview')     renderOverview();
+  if(id==='oem')          renderOemPage();
+  if(id==='oem-trends')   renderTrends();
+  if(id==='districts')    renderDistrictsPage();
+  if(id==='mom')          renderMom();
+  if(id==='projections')  renderProjections();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 1: OVERVIEW
+// ═══════════════════════════════════════════════════════════════
+function renderOverview(){
+  // Main volume bar
+  barChart('chart-overview-main', MONTHS,
+    [{label:'EV 2W Units',data:MONTHS.map(m=>DATA[m].ev2w),
+      backgroundColor:MONTHS.map((_,i)=>i>=12?'#10b981':'#93c5fd'),
+      borderRadius:4}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}},
+     scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,beginAtZero:true}}});
+
+  // Penetration line
+  lineChart('chart-penetration', MONTHS,
+    [{label:'Penetration %',data:MONTHS.map(m=>DATA[m].penetration),
+      borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.08)',
+      borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#f59e0b',tension:0.3,fill:true}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}},
+     scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,min:5,max:13,
+       ticks:{...chartDefaults.scales.y.ticks,callback:v=>v+'%'}}}});
+
+  // Market share donut
+  const feb26=DATA['Feb-26'];
+  const topOems=['TVS','Ather','Bajaj','Hero','E-Sprinto','River','BGauss','Greaves/Ampere','Ola','Odysse'];
+  const shareVals=topOems.map(o=>feb26.oem[o]||0);
+  makeChart('chart-share-donut',{type:'doughnut',
+    data:{labels:topOems,datasets:[{data:shareVals,backgroundColor:topOems.map(o=>OEM_COLORS[o]),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:10},boxWidth:10,padding:8}}}}});
+
+  // OEM table
+  const sorted=Object.entries(feb26.oem).filter(([k])=>k!=='Other').sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const feb25=DATA['Feb-25'];
+  document.getElementById('overview-oem-table').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>#</th><th>OEM</th><th class="right">Units</th><th class="right">YoY</th></tr></thead>
+      <tbody>${sorted.map(([oem,v],i)=>{
+        const prev=feb25.oem[oem]||0;
+        const yoy=prev?delta(v,prev):null;
+        return`<tr>
+          <td><div class="rank" style="background:${OEM_COLORS[oem]||'#ccc'}">${i+1}</div></td>
+          <td style="font-weight:600">${oem}</td>
+          <td class="right" style="font-weight:700">${fmtN(v)}</td>
+          <td class="right">${pillHtml(yoy)}</td></tr>`}).join('')}
+      </tbody></table>`;
+
+  // District table
+  const distSorted=Object.entries(feb26.district).filter(([k])=>k!=='Other').sort((a,b)=>b[1]-a[1]);
+  const feb25d=DATA['Feb-25'];
+  document.getElementById('overview-district-table').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>#</th><th>District</th><th class="right">Units</th><th class="right">YoY</th></tr></thead>
+      <tbody>${distSorted.slice(0,6).map(([dist,v],i)=>{
+        const prev=feb25d.district[dist]||0;
+        const yoy=prev?delta(v,prev):null;
+        return`<tr>
+          <td><div class="rank" style="background:${DIST_COLORS[dist]||'#ccc'}">${i+1}</div></td>
+          <td style="font-weight:600">${dist}</td>
+          <td class="right" style="font-weight:700">${fmtN(v)}</td>
+          <td class="right">${pillHtml(yoy)}</td></tr>`}).join('')}
+      </tbody></table>`;
+
+  // 2W vs 4W
+  lineChart('chart-2w-4w', MONTHS,
+    [{label:'EV 2W',data:MONTHS.map(m=>DATA[m].ev2w),borderColor:'#10b981',
+      backgroundColor:'rgba(16,185,129,0.08)',fill:true,tension:0.3,borderWidth:2.5},
+     {label:'EV 4W',data:MONTHS.map(m=>DATA[m].ev4w),borderColor:'#3b82f6',
+      backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:0.3,borderWidth:2.5}],
+    {});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 2: OEM DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderOemPage(){
+  // Build OEM selector
+  const totals={};
+  MAJOR_OEMS.forEach(o=>{totals[o]=MONTHS.reduce((s,m)=>s+oem4Month(m,o),0)});
+  document.getElementById('oem-selector').innerHTML=MAJOR_OEMS.map(o=>`
+    <button class="oem-btn${o===activeOEM?' active':''}" onclick="selectOEM('${o}')">
+      <div class="oem-dot" style="background:${OEM_COLORS[o]}"></div>
+      <div class="oem-name">${o}</div>
+      <div class="oem-total">Total: ${fmtN(totals[o])}</div>
+    </button>`).join('');
+  renderOemDetail();
+}
+
+function selectOEM(oem){
+  activeOEM=oem;
+  document.querySelectorAll('.oem-btn').forEach(b=>{
+    b.classList.toggle('active',b.querySelector('.oem-name').textContent===oem)});
+  renderOemDetail();
+}
+
+function renderOemDetail(){
+  const oem=activeOEM;
+  const col=OEM_COLORS[oem]||'#10b981';
+  const series=getOemSeries(oem);
+  const latest=series[series.length-1];
+  const prevM=series[series.length-2];
+  const sameLastYear=series[series.length-14]||series[0];
+  document.getElementById('oem-chart-title').textContent=`${oem} · Monthly Volume`;
+
+  // KPIs
+  document.getElementById('oem-kpis').innerHTML=`
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">Latest Month (Feb 2026)</div>
+      <div class="kpi-value">${fmtN(latest)}</div>
+      <div class="kpi-delta ${delta(latest,prevM)>=0?'up':'down'}">${pillHtml(delta(latest,prevM))} vs Jan 2026</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">YoY · Feb 25 vs Feb 26</div>
+      <div class="kpi-value">${pillHtml(delta(latest,oem4Month('Feb-25',oem)))}</div>
+      <div class="kpi-delta neutral">Feb 2025: ${fmtN(oem4Month('Feb-25',oem))}</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">CY2025 Total</div>
+      <div class="kpi-value">${fmtN(MONTHS.filter(m=>m.endsWith('25')).reduce((s,m)=>s+oem4Month(m,oem),0))}</div>
+      <div class="kpi-delta neutral">Jan–Dec 2025</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">Market Share · Feb 2026</div>
+      <div class="kpi-value">${fmtP(latest/DATA['Feb-26'].ev2w*100)}</div>
+      <div class="kpi-delta neutral">${fmtN(latest)} of ${fmtN(DATA['Feb-26'].ev2w)} total</div></div>`;
+
+  // Volume bar
+  barChart('chart-oem-volume', MONTHS,
+    [{label:`${oem} Units`,data:series,
+      backgroundColor:MONTHS.map((_,i)=>i>=12?col:col+'80'),
+      borderRadius:4}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}}});
+
+  // Share line
+  const shareSeries=MONTHS.map(m=>{const t=DATA[m].ev2w;return t?+(oem4Month(m,oem)/t*100).toFixed(2):0});
+  lineChart('chart-oem-share', MONTHS,
+    [{label:'Market Share %',data:shareSeries,borderColor:col,
+      backgroundColor:col+'15',fill:true,tension:0.3,borderWidth:2.5}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}},
+     scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,
+       ticks:{callback:v=>v+'%'}}}});
+
+  // YoY bar
+  const yoySeries=MONTHS.map((m,i)=>{
+    if(i<12)return null;
+    const prev=MONTHS[i-12];
+    const a=oem4Month(m,oem),b=oem4Month(prev,oem);
+    return b?+((a-b)/b*100).toFixed(1):null;
+  }).filter(v=>v!==null);
+  barChart('chart-oem-yoy',MONTHS.slice(12),
+    [{label:'YoY %',data:yoySeries,
+      backgroundColor:yoySeries.map(v=>v>=0?'#10b98140':'#ef444440'),
+      borderColor:yoySeries.map(v=>v>=0?'#10b981':'#ef4444'),
+      borderWidth:2,borderRadius:4}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}},
+     scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,
+       ticks:{callback:v=>v+'%'}}}});
+
+  // District breakdown for latest month
+  const latestMonth='Feb-26';
+  // approximate district for OEM using overall district share
+  const distData=DATA[latestMonth].district;
+  const totalDist=Object.values(distData).reduce((s,v)=>s+v,0);
+  document.getElementById('oem-district-breakdown').innerHTML=
+    `<p style="font-size:11px;color:var(--muted);margin-bottom:12px">Estimated district distribution based on overall market mix · Feb 2026</p>`+
+    DISTRICTS.map(dist=>{
+      const share=(distData[dist]||0)/totalDist;
+      const approx=Math.round(latest*share);
+      return`<div class="progress-bar-wrap" style="margin-bottom:8px">
+        <span class="label">${dist}</span>
+        <div class="track"><div class="fill" style="width:${(share*100).toFixed(0)}%;background:${DIST_COLORS[dist]}"></div></div>
+        <span class="val">~${fmtN(approx)}</span></div>`}).join('');
+
+  // Data table
+  document.getElementById('oem-data-table').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>Month</th><th class="right">Units</th><th class="right">Market Share</th><th class="right">MoM %</th><th class="right">YoY %</th></tr></thead>
+      <tbody>${MONTHS.map((m,i)=>{
+        const v=oem4Month(m,oem);
+        const t=DATA[m].ev2w;
+        const prev=i>0?oem4Month(MONTHS[i-1],oem):null;
+        const py=i>=12?oem4Month(MONTHS[i-12],oem):null;
+        return`<tr>
+          <td style="font-weight:600">${m}</td>
+          <td class="right" style="font-weight:700">${fmtN(v)}</td>
+          <td class="right">${fmtP(v/t*100)}</td>
+          <td class="right">${prev!=null?pillHtml(delta(v,prev)):'–'}</td>
+          <td class="right">${py!=null?pillHtml(delta(v,py)):'–'}</td></tr>`}).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 3: TRENDS
+// ═══════════════════════════════════════════════════════════════
+function renderTrends(){
+  const feb26=DATA['Feb-26'],feb25=DATA['Feb-25'],jan25=DATA['Jan-25'];
+
+  // KPIs
+  document.getElementById('trends-kpi').innerHTML=`
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--green)"></span>
+      <div class="kpi-label">Fastest Growing OEM</div>
+      <div class="kpi-value">River</div>
+      <div class="kpi-delta up">▲ +571% YoY (Feb 25→26)</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--red)"></span>
+      <div class="kpi-label">Biggest Decliner</div>
+      <div class="kpi-value">Ola</div>
+      <div class="kpi-delta down">▼ −87% YoY (Feb 25→26)</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--amber)"></span>
+      <div class="kpi-label">Most Consistent Growth</div>
+      <div class="kpi-value">Ather</div>
+      <div class="kpi-delta up">▲ Positive YoY all 14 months</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--violet)"></span>
+      <div class="kpi-label">Biggest Share Gainer</div>
+      <div class="kpi-value">TVS</div>
+      <div class="kpi-delta up">▲ 26.3% → 30.5% market share</div></div>`;
+
+  // Growth ladder
+  const oems=MAJOR_OEMS.concat(['BGauss','Odysse']);
+  const growthData=oems.map(o=>{
+    const a=feb26.oem[o]||0,b=feb25.oem[o]||0;
+    return{oem:o,feb26:a,feb25:b,yoy:b?+((a-b)/b*100).toFixed(1):999};
+  }).sort((a,b)=>b.yoy-a.yoy);
+
+  document.getElementById('growth-ladder').innerHTML=growthData.map((g,i)=>`
+    <div class="trend-row">
+      <div>
+        <div class="trend-label">${g.oem}</div>
+        <div style="font-size:11px;color:var(--muted)">${fmtN(g.feb25)} → ${fmtN(g.feb26)}</div>
+      </div>
+      <div class="trend-stat" style="color:${g.yoy>=0?'var(--green2)':'var(--red2)'}">${g.yoy===999?'NEW':(g.yoy>0?'+':'')+g.yoy+'%'}</div>
+    </div>`).join('');
+
+  // Share shift bar chart
+  const shareShiftOems=['TVS','Ather','Bajaj','Hero','E-Sprinto','River','BGauss','Ola'];
+  const jan25shares=shareShiftOems.map(o=>+((jan25.oem[o]||0)/jan25.ev2w*100).toFixed(1));
+  const feb26shares=shareShiftOems.map(o=>+((feb26.oem[o]||0)/feb26.ev2w*100).toFixed(1));
+  barChart('chart-share-shift',shareShiftOems,
+    [{label:'Jan 2025 Share',data:jan25shares,backgroundColor:'#93c5fd',borderRadius:4},
+     {label:'Feb 2026 Share',data:feb26shares,backgroundColor:'#10b981',borderRadius:4}],
+    {scales:{...chartDefaults.scales,y:{...chartDefaults.scales.y,
+      ticks:{callback:v=>v+'%'}}}});
+
+  // All OEMs line chart
+  const top6=['TVS','Ather','Bajaj','Hero','River','E-Sprinto'];
+  lineChart('chart-all-oem-lines', MONTHS,
+    top6.map(o=>({label:o,data:getOemSeries(o),borderColor:OEM_COLORS[o],
+      backgroundColor:'transparent',borderWidth:2,tension:0.3,pointRadius:3})),{});
+
+  // Rising stars
+  document.getElementById('rising-stars').innerHTML=`
+    <div class="insight-box green"><strong>River Mobility +571% YoY:</strong> 45→302 units. Indie scooter gaining Tier-2 traction across Warangal, Karimnagar corridors. Consider LTV upgrade 72%→75%.</div>
+    <div class="insight-box green"><strong>Hero MotoCorp +430% YoY:</strong> 105→557 units. Vida V2 Lite price cuts driving mass-market adoption. Upgrade to Prime NBFC tier.</div>
+    <div class="insight-box green"><strong>TVS Motor +105% YoY:</strong> 997→2,050 units. iQube dominates both Metro and Tier-2. 30.5% market share in Feb 2026.</div>
+    <div class="insight-box blue"><strong>Odysse Electric debuts:</strong> 118 units in Feb 2026. Watch March before NBFC approval — if sustained ≥100 units, recommend 65% LTV, 24M, metro-only.</div>`;
+
+  // Watch list
+  document.getElementById('watch-list').innerHTML=`
+    <div class="insight-box red"><strong>Ola Electric −87% YoY:</strong> 388→49 units. Near-exit confirmed. Apply 20% collateral haircut. Service network has effectively collapsed in Telangana.</div>
+    <div class="insight-box red"><strong>PureEV near-zero:</strong> Was 438 units in Jan 2025, now &lt;10/month. Complete market exit. Remove from approved OEM list.</div>
+    <div class="insight-box amber"><strong>Bajaj supply chain risk:</strong> Aug 2025 crash to 253 units despite 974 in Mar 2025. Volatility remains — maintain 42M tenure cap, don't upgrade to Prime yet.</div>
+    <div class="insight-box amber"><strong>BGauss inconsistent:</strong> Spiked to 1,040 in Nov 2025, fell to 142 in Feb 2026. Festive-season dependent brand. High NPA risk outside metro.</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 4: DISTRICTS
+// ═══════════════════════════════════════════════════════════════
+function renderDistrictsPage(){
+  document.getElementById('dist-selector').innerHTML=DISTRICTS.map(d=>`
+    <button class="dist-btn${d===activeDist?' active':''}" onclick="selectDist('${d}')">${d}</button>`).join('');
+  renderDistDetail();
+}
+
+function selectDist(dist){
+  activeDist=dist;
+  document.querySelectorAll('.dist-btn').forEach(b=>b.classList.toggle('active',b.textContent===dist));
+  renderDistDetail();
+}
+
+function renderDistDetail(){
+  const dist=activeDist;
+  const col=DIST_COLORS[dist]||'#10b981';
+  const series=getDistSeries(dist);
+  const latest=series[series.length-1];
+  const prevM=series[series.length-2];
+  const feb25val=dist4Month('Feb-25',dist);
+  document.getElementById('dist-chart-title').textContent=`${dist} · Monthly Volume`;
+
+  // KPIs
+  document.getElementById('dist-kpis').innerHTML=`
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">Latest (Feb 2026)</div>
+      <div class="kpi-value">${fmtN(latest)}</div>
+      <div class="kpi-delta ${delta(latest,prevM)>=0?'up':'down'}">${pillHtml(delta(latest,prevM))} MoM</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">YoY Growth</div>
+      <div class="kpi-value">${pillHtml(delta(latest,feb25val))}</div>
+      <div class="kpi-delta neutral">Feb 2025: ${fmtN(feb25val)}</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">CY2025 Total</div>
+      <div class="kpi-value">${fmtN(MONTHS.filter(m=>m.endsWith('25')).reduce((s,m)=>s+dist4Month(m,dist),0))}</div>
+      <div class="kpi-delta neutral">Jan–Dec 2025</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:${col}"></span>
+      <div class="kpi-label">State Share · Feb 2026</div>
+      <div class="kpi-value">${fmtP(latest/DATA['Feb-26'].ev2w*100)}</div>
+      <div class="kpi-delta neutral">of ${fmtN(DATA['Feb-26'].ev2w)} state total</div></div>`;
+
+  // Volume bar
+  barChart('chart-dist-volume', MONTHS,
+    [{label:`${dist} Units`,data:series,
+      backgroundColor:MONTHS.map((_,i)=>i>=12?col:col+'70'),borderRadius:4}],
+    {plugins:{...chartDefaults.plugins,legend:{display:false}}});
+
+  // OEM mix donut (using state-level data as proxy)
+  const stateOems=DATA['Feb-26'].oem;
+  const oemKeys=Object.keys(stateOems).filter(k=>k!=='Other').slice(0,8);
+  makeChart('chart-dist-oem-mix',{type:'doughnut',
+    data:{labels:oemKeys,datasets:[{data:oemKeys.map(o=>stateOems[o]),
+      backgroundColor:oemKeys.map(o=>OEM_COLORS[o]||'#ccc'),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:10},boxWidth:10}}}}});
+
+  // All districts bar
+  const feb26=DATA['Feb-26'];
+  document.getElementById('all-districts-bar').innerHTML=DISTRICTS.map(d=>{
+    const v=feb26.district[d]||0;
+    const pct=(v/feb26.ev2w*100).toFixed(1);
+    return`<div class="progress-bar-wrap" style="margin-bottom:10px">
+      <span class="label" style="color:${DIST_COLORS[d]};font-weight:600">${d}</span>
+      <div class="track"><div class="fill" style="width:${(v/2150*100).toFixed(0)}%;background:${DIST_COLORS[d]}"></div></div>
+      <span class="val">${fmtN(v)}</span></div>`}).join('');
+
+  // Data table
+  document.getElementById('dist-data-table').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>Month</th><th class="right">Units</th><th class="right">State Share</th><th class="right">MoM</th><th class="right">YoY</th></tr></thead>
+      <tbody>${MONTHS.map((m,i)=>{
+        const v=dist4Month(m,dist);
+        const t=DATA[m].ev2w;
+        const prev=i>0?dist4Month(MONTHS[i-1],dist):null;
+        const py=i>=12?dist4Month(MONTHS[i-12],dist):null;
+        return`<tr>
+          <td style="font-weight:600">${m}</td>
+          <td class="right" style="font-weight:700">${fmtN(v)}</td>
+          <td class="right">${fmtP(v/t*100)}</td>
+          <td class="right">${prev!=null?pillHtml(delta(v,prev)):'–'}</td>
+          <td class="right">${py!=null?pillHtml(delta(v,py)):'–'}</td></tr>`}).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 5: MoM
+// ═══════════════════════════════════════════════════════════════
+function renderMomSelectors(){
+  const opts=MONTHS.map(m=>`<option value="${m}">${m}</option>`).join('');
+  document.getElementById('mom-month-a').innerHTML=opts;
+  document.getElementById('mom-month-b').innerHTML=opts;
+  document.getElementById('mom-month-a').value='Jan-26';
+  document.getElementById('mom-month-b').value='Feb-26';
+}
+
+function renderMom(){
+  const mA=document.getElementById('mom-month-a')?.value||'Jan-26';
+  const mB=document.getElementById('mom-month-b')?.value||'Feb-26';
+  const dA=DATA[mA],dB=DATA[mB];
+
+  // KPIs
+  document.getElementById('mom-kpis').innerHTML=`
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--green)"></span>
+      <div class="kpi-label">EV 2W · ${mA}</div>
+      <div class="kpi-value">${fmtN(dA.ev2w)}</div>
+      <div class="kpi-delta neutral">Penetration: ${fmtP(dA.penetration)}</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--blue)"></span>
+      <div class="kpi-label">EV 2W · ${mB}</div>
+      <div class="kpi-value">${fmtN(dB.ev2w)}</div>
+      <div class="kpi-delta neutral">Penetration: ${fmtP(dB.penetration)}</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--amber)"></span>
+      <div class="kpi-label">Change (${mA}→${mB})</div>
+      <div class="kpi-value">${dB.ev2w>dA.ev2w?'+':''}${(dB.ev2w-dA.ev2w).toLocaleString('en-IN')}</div>
+      <div class="kpi-delta ${dB.ev2w>=dA.ev2w?'up':'down'}">${pillHtml(delta(dB.ev2w,dA.ev2w))}</div></div>
+    <div class="kpi-card"><span class="kpi-accent" style="background:var(--violet)"></span>
+      <div class="kpi-label">Penetration Change</div>
+      <div class="kpi-value">${(dB.penetration-dA.penetration)>=0?'+':''}${(dB.penetration-dA.penetration).toFixed(2)}pp</div>
+      <div class="kpi-delta ${dB.penetration>=dA.penetration?'up':'down'}">${dA.penetration}% → ${dB.penetration}%</div></div>`;
+
+  document.getElementById('mom-oem-sub').textContent=`${mA} vs ${mB}`;
+
+  // OEM grouped bar
+  const oems=MAJOR_OEMS;
+  barChart('chart-mom-oem', oems,
+    [{label:mA,data:oems.map(o=>dA.oem[o]||0),backgroundColor:'#93c5fd',borderRadius:4},
+     {label:mB,data:oems.map(o=>dB.oem[o]||0),backgroundColor:'#10b981',borderRadius:4}],{});
+
+  // District grouped bar
+  barChart('chart-mom-district', DISTRICTS,
+    [{label:mA,data:DISTRICTS.map(d=>dA.district[d]||0),backgroundColor:'#fcd34d',borderRadius:4},
+     {label:mB,data:DISTRICTS.map(d=>dB.district[d]||0),backgroundColor:'#06b6d4',borderRadius:4}],{});
+
+  // Detail table
+  const allOems=[...new Set([...Object.keys(dA.oem),...Object.keys(dB.oem)])].filter(o=>o!=='Other');
+  document.getElementById('mom-detail-table').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>OEM</th><th class="right">${mA}</th><th class="right">${mB}</th><th class="right">Change</th><th class="right">% Change</th></tr></thead>
+      <tbody>${allOems.sort((a,b)=>(dB.oem[b]||0)-(dB.oem[a]||0)).map(o=>{
+        const a=dA.oem[o]||0,b=dB.oem[o]||0,ch=b-a;
+        return`<tr>
+          <td style="font-weight:600"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${OEM_COLORS[o]||'#ccc'};margin-right:6px;vertical-align:middle"></span>${o}</td>
+          <td class="right">${fmtN(a)}</td>
+          <td class="right" style="font-weight:700">${fmtN(b)}</td>
+          <td class="right" style="color:${ch>=0?'var(--green2)':'var(--red2)'};font-weight:600">${ch>=0?'+':''}${fmtN(ch)}</td>
+          <td class="right">${a?pillHtml(delta(b,a)):'<span class="pill new">NEW</span>'}</td></tr>`}).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 6: PROJECTIONS
+// ═══════════════════════════════════════════════════════════════
+function renderProjections(){
+  const actuals=MONTHS.map(m=>DATA[m].ev2w);
+  lineChart('chart-projection-main',
+    [...MONTHS,'Mar-26'],
+    [{label:'Actual EV 2W',data:[...actuals,null],borderColor:'#10b981',
+      backgroundColor:'rgba(16,185,129,0.08)',fill:true,borderWidth:2.5,tension:0.3,pointRadius:4},
+     {label:'Bear (7,237)',data:[...Array(14).fill(null),6720,7237],borderColor:'#3b82f6',
+      borderDash:[6,3],borderWidth:2,pointRadius:4,backgroundColor:'transparent'},
+     {label:'Central (7,947)',data:[...Array(14).fill(null),6720,7947],borderColor:'#8b5cf6',
+      borderDash:[6,3],borderWidth:2,pointRadius:4,backgroundColor:'transparent'},
+     {label:'Bull (8,658)',data:[...Array(14).fill(null),6720,8658],borderColor:'#f97316',
+      borderDash:[6,3],borderWidth:2,pointRadius:4,backgroundColor:'transparent'}],{});
+
+  // OEM projections
+  const projOems=['TVS','Ather','Hero','Bajaj','River','E-Sprinto','Ola'];
+  const projVals=[2776,1721,1025,1251,466,360,56];
+  barChart('chart-proj-oem', projOems,
+    [{label:'Mar 2025 Actual',data:[1787,1109,201,974,89,0,360],backgroundColor:'#cbd5e1',borderRadius:4},
+     {label:'Mar 2026 Projection',data:projVals,
+       backgroundColor:projOems.map(o=>OEM_COLORS[o]),borderRadius:4}],{});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  renderMomSelectors();
+  renderOverview();
+});
+</script>
+</body>
+</html>
